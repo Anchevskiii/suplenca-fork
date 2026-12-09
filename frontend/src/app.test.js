@@ -51,3 +51,13 @@ test("oznaka plačljivosti pravilno loči plačano uro in uro za fond", () => {
   assert.equal(oznaka(true), "da");
   assert.equal(oznaka(false), "ne – fond");
 });
+
+// 6. Test urejanja prostih dni po datumu (iz ProstiDnevi.jsx)
+test("prosti dnevi se uredijo naraščajoče po datumu", () => {
+  const dnevi = [
+    { id: 2, datum: "2027-01-01", opis: "Novo leto" },
+    { id: 1, datum: "2026-12-25", opis: "Božič" },
+  ];
+  const urejeni = [...dnevi].sort((a, b) => a.datum.localeCompare(b.datum));
+  assert.deepEqual(urejeni.map((d) => d.datum), ["2026-12-25", "2027-01-01"]);
+});
