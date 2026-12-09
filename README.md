@@ -85,3 +85,30 @@ Potrebno: [Docker Desktop](https://www.docker.com/products/docker-desktop/) in G
 Testni uporabniki (geslo `test123`): `admin@sola.si`, `organizator@sola.si`, `novak@sola.si`, `dijak@sola.si`, `bivsi@sola.si` (deaktiviran).
 
 Po spremembi kode ponovno zaženi `docker compose up -d --build`. Ustavitev: `docker compose stop`.
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Antigravity CLI (`agy`)** (model Gemini 4 Hydrogen).
+
+### Zagon agenta na projektu
+
+1. Nastavite okoljsko spremenljivko za GitHub MCP (brez shranjevanja žetonov v repozitorij):
+   ```powershell
+   $env:GITHUB_PERSONAL_ACCESS_TOKEN = "<vas_github_token>"
+   ```
+2. V korenu repozitorija zaženite Antigravity CLI:
+   ```bash
+   agy
+   ```
+
+### Pregled datotek za agenta
+
+| Datoteka / mapa | Namen |
+|---|---|
+| `AGENTS.md` | Glavna navodila za agenta: ukazi (zagon, lint, testi), struktura, konvencije, zaščitene datoteke |
+| `.agents/skills/dodaj-api-koncno-tocko/SKILL.md` | Ponovljiv postopek za dodajanje nove FastAPI končne točke |
+| `.agents/skills/pisanje-testov/SKILL.md` | Ponovljiv postopek za pisanje backend (`pytest`) in frontend (`node:test`) testov |
+| `.agents/hooks.json` | Življenjski cikli: varnostni hook (`PreToolUse`) in samodejni lint (`PostToolUse`) |
+| `.agents/scripts/` | Skripti `security_guard.py` in `post_edit_lint.py` za hooke |
+| `.mcp.json` | Konfiguracija MCP strežnika za GitHub (avtentikacija prek `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| `docs/specs/` | Specifikacije, načrti in naloge za razvoj novih funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`) |

@@ -1,0 +1,30 @@
+{
+  "security-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./scripts/security_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "post-edit-lint": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ./scripts/post_edit_lint.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
