@@ -16,6 +16,8 @@ services:
   backend:
     restart: on-failure             # če baza ob zagonu še ni pripravljena, se backend zažene znova
     build: ./backend                # sliko zgradi iz backend/Dockerfile
+    environment:
+      - SUPLENCA_API_KEY=${SUPLENCA_API_KEY:-}
     ports:
       - "8000:8000"                 # API dosegljiv na http://localhost:8000
     depends_on:
