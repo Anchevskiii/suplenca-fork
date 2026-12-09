@@ -23,6 +23,8 @@ build/
 .env
 
 # sistem in orodja
+# lokalne nastavitve urejevalnika VS Code
+.vscode/
 # skrite datoteke Windows
 Thumbs.db
 desktop.ini

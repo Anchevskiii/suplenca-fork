@@ -7,8 +7,8 @@ Ta datoteka vsebuje ključna navodila za delo z repozitorijem **Suplenca** (sple
 ### Backend (`backend/`)
 - **Namestitev odvisnosti:** `python -m venv .venv` in `.venv/Scripts/pip install -r requirements.txt` (Linux/macOS: `.venv/bin/pip`)
 - **Lokalni zagon (celoten sklad):** `docker compose up -d --build` (v korenu projekta)
-- **Lint (Ruff):** `cd backend && ruff check .` (pravila v `backend/pyproject.toml`, `line-length = 130`)
-- **Testi (Pytest):** `cd backend && pytest --cov=. --cov-report=term` (uporablja SQLite `test.db` brez MySQL)
+- **Lint (Ruff):** `cd backend && ruff check .` (na Windows brez aktivnega venv: `.venv\Scripts\ruff.exe check .`; pravila v `backend/pyproject.toml`, `line-length = 130`)
+- **Testi (Pytest):** `cd backend && pytest --cov=. --cov-report=term` (na Windows brez aktivnega venv: `.venv\Scripts\python.exe -m pytest --cov=. --cov-report=term`; uporablja SQLite `test.db` brez MySQL)
 
 ### Frontend (`frontend/`)
 - **Namestitev odvisnosti:** `cd frontend && npm ci`
@@ -44,8 +44,10 @@ Ta datoteka vsebuje ključna navodila za delo z repozitorijem **Suplenca** (sple
   - Avtorizacija: uporabi `poverilnice=Depends(varnost)` in obstoječe pomočnike (`preberi_zeton`, `samo_administrator`, `samo_organizator`).
   - Seja baze: `seja = Seja()`, po uporabi vedno `seja.close()`.
   - Vhodni podatki: `BaseModel` iz Pydantic; napake: `HTTPException`.
+- **Specifikacijski tok:** Pred implementacijo nove funkcionalnosti vedno ustvari mapo `docs/specs/NNN-ime/` s tremi datotekami: `spec.md` (uporabniška zgodba, zahteve, sprejemni kriteriji), `plan.md` (tehnični načrt po datotekah) in `tasks.md` (seznam nalog).
 - **Frontend (React / JS):**
   - Funkcionalne komponente v `frontend/src/*.jsx`, brez zunanjih UI knjižnic.
+  - Pri klicih API pošlji `Authorization: Bearer <zeton>` in ob `!odgovor.ok` preberi `detail` za prikaz napake uporabniku.
   - Enotski testi v `frontend/src/app.test.js` z vgrajenim `node:test` in `node:assert/strict`.
 - **Preprostost:** piši čim bolj preprosto, kratko in berljivo kodo v slogu obstoječega repozitorija.
 

@@ -197,3 +197,77 @@ def test_preberi_proste_dneve():
     assert odgovor.json()[0]["datum"] == "2026-12-25"
     assert odgovor.json()[0]["opis"] == "Božič"
 
+
+# 14. Test dodajanja in brisanja prostega dne (003-upravljanje-prostih-dni)
+def test_dodaj_in_izbrisi_prosti_dan():
+    glava_ucitelj = glava_za("novak@sola.si")
+    zavrnjen = odjemalec.post("/prosti-dnevi", json={
+        "datum": "2027-01-01",
+        "opis": "Novo leto",
+    }, headers=glava_ucitelj)
+    assert zavrnjen.status_code == 403
+
+    glava_admin = glava_za("admin@sola.si")
+    prazen_opis = odjemalec.post("/prosti-dnevi", json={
+        "datum": "2027-01-01",
+        "opis": "   ",
+    }, headers=glava_admin)
+    assert prazen_opis.status_code == 400
+
+    podvojen = odjemalec.post("/prosti-dnevi", json={
+        "datum": "2026-12-25",
+        "opis": "Božič",
+    }, headers=glava_admin)
+    assert podvojen.status_code == 400
+
+    dodan = odjemalec.post("/prosti-dnevi", json={
+        "datum": "2027-01-01",
+        "opis": "Novo leto",
+    }, headers=glava_admin)
+    assert dodan.status_code == 200
+    nov_id = dodan.json()["id"]
+    assert dodan.json()["datum"] == "2027-01-01"
+    assert dodan.json()["opis"] == "Novo leto"
+
+    zavrnjen_izbris = odjemalec.delete(f"/prosti-dnevi/{nov_id}", headers=glava_ucitelj)
+    assert zavrnjen_izbris.status_code == 403
+
+    izbrisan = odjemalec.delete(f"/prosti-dnevi/{nov_id}", headers=glava_admin)
+    assert izbrisan.status_code == 200
+
+    neobstojec = odjemalec.delete(f"/prosti-dnevi/{nov_id}", headers=glava_admin)
+    assert neobstojec.status_code == 404
+
+
+# 15. Test dostopa prek API ključa X-API-Key (za MCP strežnik)
+def test_api_kljuc_dostop():
+    prejsnji_kljuc = os.environ.pop("SUPLENCA_API_KEY", None)
+    try:
+        # ko SUPLENCA_API_KEY ni nastavljen, je dostop z X-API-Key zavrnjen
+        brez_nastavitve = odjemalec.get("/prosti-dnevi", headers={"X-API-Key": "karkoli"})
+        assert brez_nastavitve.status_code == 401
+
+        os.environ["SUPLENCA_API_KEY"] = "test-api-kljuc-123"
+
+        napacen = odjemalec.get("/prosti-dnevi", headers={"X-API-Key": "napacen-kljuc"})
+        assert napacen.status_code == 401
+
+        glava_kljuc = {"X-API-Key": "test-api-kljuc-123"}
+        branje = odjemalec.get("/prosti-dnevi", headers=glava_kljuc)
+        assert branje.status_code == 200
+
+        dodan = odjemalec.post("/prosti-dnevi", json={
+            "datum": "2027-04-27",
+            "opis": "Dan upora proti okupatorju",
+        }, headers=glava_kljuc)
+        assert dodan.status_code == 200
+        nov_id = dodan.json()["id"]
+
+        izbrisan = odjemalec.delete(f"/prosti-dnevi/{nov_id}", headers=glava_kljuc)
+        assert izbrisan.status_code == 200
+    finally:
+        if prejsnji_kljuc is not None:
+            os.environ["SUPLENCA_API_KEY"] = prejsnji_kljuc
+        else:
+            os.environ.pop("SUPLENCA_API_KEY", None)
+
