@@ -10,17 +10,16 @@ MCP strežnik je zgrajen z uradnim Python MCP SDK (`mcp`) in omogoča kodirnemu 
    mcp-server\.venv\Scripts\pip.exe install -r mcp-server/requirements.txt
    ```
 
-2. Na backendu nastavite okoljsko spremenljivko `SUPLENCA_API_KEY` (npr. naključen ključ, ustvarjen s `python -c "import secrets; print(secrets.token_urlsafe(32))"`):
-   - lokalno v okolju backenda (ali v `docker-compose` okolju),
-   - v produkciji v nastavitvah oblačne storitve (npr. Render → *Environment Variables*).
-
-3. Nastavite okoljske spremenljivke za MCP strežnik prek datoteke `.env` (skrivnosti nikoli ne shranjujte v Git):
+2. Nastavite okoljske spremenljivke v eni datoteki `.env` v **korenu projekta** (skrivnosti nikoli ne shranjujte v Git):
    ```powershell
-   Copy-Item mcp-server\env.example mcp-server\.env
+   Copy-Item mcp-server\env.example .env
    ```
-   V `mcp-server/.env` vpišite `SUPLENCA_API_URL` in enak `SUPLENCA_API_KEY` kot na backendu (strežnik `.env` prebere samodejno).
+   V `.env` vpišite svoj `SUPLENCA_API_KEY` (npr. ustvarjen s `python -c "import secrets; print(secrets.token_urlsafe(32))"`).
+   - `docker compose up -d --build` samodejno prebere `.env` iz korena in ključ posreduje backendu.
+   - MCP strežnik prav tako samodejno prebere `.env` iz korena (ali `mcp-server/.env`).
+   - V produkciji (Render) dodajte `SUPLENCA_API_KEY` v *Environment Variables* backend servisa.
 
-4. Strežnik je registriran v [`.mcp.json`](../.mcp.json) pod imenom `suplenca`, zato ga Antigravity CLI (`agy`) zažene samodejno. Ročni zagon za testiranje:
+3. Strežnik je registriran v [`.mcp.json`](../.mcp.json) pod imenom `suplenca`, zato ga Antigravity CLI (`agy`) zažene samodejno. Ročni zagon za testiranje:
    ```powershell
    mcp-server\.venv\Scripts\python.exe mcp-server/server.py
    ```
