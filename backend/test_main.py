@@ -183,3 +183,17 @@ def test_potrdi_suplenco_in_spremembe_dijaka():
     assert len(spremembe.json()) == 1
     assert spremembe.json()[0]["nadomesca"] == "Kovač"
     assert spremembe.json()[0]["odpade"] is False
+
+
+# 13. Test branja prostih dni (001-pregled-prostih-dni)
+def test_preberi_proste_dneve():
+    brez_zetona = odjemalec.get("/prosti-dnevi")
+    assert brez_zetona.status_code in (401, 403)
+
+    glava = glava_za("novak@sola.si")
+    odgovor = odjemalec.get("/prosti-dnevi", headers=glava)
+    assert odgovor.status_code == 200
+    assert len(odgovor.json()) == 1
+    assert odgovor.json()[0]["datum"] == "2026-12-25"
+    assert odgovor.json()[0]["opis"] == "Božič"
+

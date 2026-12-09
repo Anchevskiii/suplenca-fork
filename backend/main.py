@@ -645,3 +645,16 @@ def spremembe_urnika(datum: date, poverilnice=Depends(varnost)):
     seja.close()
     rezultat.sort(key=lambda r: r["solska_ura"])
     return rezultat
+
+
+# ---------- PROSTI DNEVI ----------
+
+# GET /prosti-dnevi – seznam dni brez pouka, urejen po datumu
+@aplikacija.get("/prosti-dnevi")
+def preberi_proste_dneve(poverilnice=Depends(varnost)):
+    preberi_zeton(poverilnice)
+    seja = Seja()
+    dnevi = seja.query(ProstDan).order_by(ProstDan.datum).all()
+    rezultat = [{"id": d.id, "datum": d.datum, "opis": d.opis} for d in dnevi]
+    seja.close()
+    return rezultat
