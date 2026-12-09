@@ -61,3 +61,11 @@ test("prosti dnevi se uredijo naraščajoče po datumu", () => {
   const urejeni = [...dnevi].sort((a, b) => a.datum.localeCompare(b.datum));
   assert.deepEqual(urejeni.map((d) => d.datum), ["2026-12-25", "2027-01-01"]);
 });
+
+// 7. Test validacije vnosa novega prostega dne (iz ProstiDnevi.jsx)
+test("vnos prostega dne zahteva neprazen datum in opis", () => {
+  const jeVeljavenVnos = (datum, opis) => Boolean(datum && opis.trim().length > 0);
+  assert.equal(jeVeljavenVnos("2027-01-01", "Novo leto"), true);
+  assert.equal(jeVeljavenVnos("2027-01-01", "   "), false);
+  assert.equal(jeVeljavenVnos("", "Novo leto"), false);
+});

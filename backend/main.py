@@ -649,6 +649,11 @@ def spremembe_urnika(datum: date, poverilnice=Depends(varnost)):
 
 # ---------- PROSTI DNEVI ----------
 
+class PodatkiProstegaDne(BaseModel):
+    datum: date
+    opis: str
+
+
 # GET /prosti-dnevi – seznam dni brez pouka, urejen po datumu
 @aplikacija.get("/prosti-dnevi")
 def preberi_proste_dneve(poverilnice=Depends(varnost)):
@@ -658,3 +663,41 @@ def preberi_proste_dneve(poverilnice=Depends(varnost)):
     rezultat = [{"id": d.id, "datum": d.datum, "opis": d.opis} for d in dnevi]
     seja.close()
     return rezultat
+
+
+# POST /prosti-dnevi – doda nov dan brez pouka (samo administrator)
+@aplikacija.post("/prosti-dnevi")
+def dodaj_prosti_dan(podatki: PodatkiProstegaDne, poverilnice=Depends(varnost)):
+    samo_administrator(poverilnice)
+    opis = podatki.opis.strip()
+    if not opis:
+        raise HTTPException(status_code=400, detail="Opis ne sme biti prazen")
+
+    seja = Seja()
+    try:
+        obstaja = seja.query(ProstDan).filter(ProstDan.datum == podatki.datum).first()
+        if obstaja:
+            raise HTTPException(status_code=400, detail="Prosti dan za ta datum že obstaja")
+        nov = ProstDan(datum=podatki.datum, opis=opis)
+        seja.add(nov)
+        seja.commit()
+        seja.refresh(nov)
+        return {"id": nov.id, "datum": nov.datum, "opis": nov.opis}
+    finally:
+        seja.close()
+
+
+# DELETE /prosti-dnevi/{id} – izbriše dan brez pouka (samo administrator)
+@aplikacija.delete("/prosti-dnevi/{id}")
+def izbrisi_prosti_dan(id: int, poverilnice=Depends(varnost)):
+    samo_administrator(poverilnice)
+    seja = Seja()
+    try:
+        dan = seja.get(ProstDan, id)
+        if not dan:
+            raise HTTPException(status_code=404, detail="Prosti dan ne obstaja")
+        seja.delete(dan)
+        seja.commit()
+        return {"sporocilo": "Prosti dan izbrisan"}
+    finally:
+        seja.close()
