@@ -16,12 +16,11 @@ MCP strežnik je zgrajen z uradnim Python MCP SDK (`mcp`) in omogoča kodirnemu 
    VALUES ('Agent', 'MCP', 'agent@sola.si', '<bcrypt_hash_gesla>', 'administrator', 1);
    ```
 
-3. Nastavite okoljske spremenljivke (poverilnic nikoli ne shranjujte v repozitorij):
+3. Nastavite okoljske spremenljivke prek datoteke `.env` (poverilnic nikoli ne shranjujte v Git):
    ```powershell
-   $env:SUPLENCA_API_URL = "http://localhost:8000"
-   $env:SUPLENCA_AGENT_EMAIL = "agent@sola.si"
-   $env:SUPLENCA_AGENT_PASSWORD = "<geslo_agenta>"
+   Copy-Item mcp-server\env.example mcp-server\.env
    ```
+   Nato v `mcp-server/.env` vpišite `SUPLENCA_API_URL`, `SUPLENCA_AGENT_EMAIL` in `SUPLENCA_AGENT_PASSWORD` (strežnik `.env` prebere samodejno; po želji jih lahko nastavite tudi neposredno v lupini).
 
 4. Strežnik je registriran v [`.mcp.json`](../.mcp.json) pod imenom `suplenca`, zato ga Antigravity CLI (`agy`) zažene samodejno. Ročni zagon za testiranje:
    ```powershell

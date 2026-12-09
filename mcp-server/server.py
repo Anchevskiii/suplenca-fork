@@ -20,8 +20,27 @@ OSNOVA_PROJEKTA = Path(__file__).resolve().parent.parent
 _zeton_predpomnilnik: str | None = None
 
 
+def _nalozi_env() -> None:
+    """Naloži okoljske spremenljivke iz mcp-server/.env ali .env v korenu projekta."""
+    for pot in (Path(__file__).resolve().parent / ".env", OSNOVA_PROJEKTA / ".env"):
+        if not pot.exists():
+            continue
+        for vrstica in pot.read_text(encoding="utf-8").splitlines():
+            vrstica = vrstica.strip()
+            if not vrstica or vrstica.startswith("#") or "=" not in vrstica:
+                continue
+            kljuc, vrednost = vrstica.split("=", 1)
+            kljuc = kljuc.strip()
+            vrednost = vrednost.strip().strip("\"'")
+            if kljuc and not os.environ.get(kljuc):
+                os.environ[kljuc] = vrednost
+
+
+_nalozi_env()
+
+
 def _osnovni_url() -> str:
-    return os.environ.get("SUPLENCA_API_URL", "http://localhost:8000").rstrip("/")
+    return (os.environ.get("SUPLENCA_API_URL") or "http://localhost:8000").rstrip("/")
 
 
 def _prijavi_agenta(odjemalec: httpx.Client) -> str:
