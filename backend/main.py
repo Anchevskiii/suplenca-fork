@@ -1,9 +1,11 @@
 # main.py – vstopna točka backenda (FastAPI)
 
+import hmac
+import os
 import bcrypt                                  # preverjanje gesla
 import jwt                                     # izdelava žetona JWT
-from fastapi import FastAPI, HTTPException, Depends            # Depends = FastAPI sam pokliče podano funkcijo
-from fastapi.security import HTTPBearer                        # branje žetona "Bearer" iz glave poverilnice
+from fastapi import FastAPI, HTTPException, Depends, Security   # Depends = FastAPI sam pokliče podano funkcijo
+from fastapi.security import APIKeyHeader, HTTPBearer           # branje žetona Bearer in glave X-API-Key
 from pydantic import BaseModel                 # opis podatkov, ki jih pošlje frontend
 from sqlalchemy import text
 from baza import povezava, Seja, Osnova
@@ -15,8 +17,21 @@ from datetime import date, timedelta           # tip za datum; timedelta = premi
 # ključ, s katerim backend podpiše žeton (samo backend ga pozna)
 SKRIVNI_KLJUC = "suplenca-skrivni-kljuc"
 
-# prebere glavo "poverilnice: Bearer <žeton>"; v /docs doda gumb Authorize
-varnost = HTTPBearer()
+# prebere glavo "Authorization: Bearer <žeton>" ali "X-API-Key: <ključ>"
+varnost_nosilec = HTTPBearer(auto_error=False)
+varnost_api_kljuc = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def varnost(
+    poverilnice=Security(varnost_nosilec),
+    api_kljuc: str | None = Security(varnost_api_kljuc),
+):
+    if api_kljuc is not None:
+        pricakovani_kljuc = os.environ.get("SUPLENCA_API_KEY", "")
+        if not pricakovani_kljuc or not hmac.compare_digest(api_kljuc, pricakovani_kljuc):
+            raise HTTPException(status_code=401, detail="Neveljaven API ključ")
+        return {"id": 0, "vloga": "administrator"}
+    return poverilnice
 
 aplikacija = FastAPI(title="Suplenca API")
 
@@ -87,6 +102,10 @@ def prijava(podatki: PodatkiPrijave):
 
 # prebere žeton iz glave "poverilnice: Bearer <žeton>" in vrne njegovo vsebino (id, vloga)
 def preberi_zeton(poverilnice):
+    if isinstance(poverilnice, dict):
+        return poverilnice
+    if poverilnice is None:
+        raise HTTPException(status_code=401, detail="Niste prijavljeni")
     try:
         # poverilnice.credentials = sam žeton brez besede "Bearer"
         return jwt.decode(poverilnice.credentials, SKRIVNI_KLJUC, algorithms=["HS256"])

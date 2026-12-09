@@ -1,7 +1,7 @@
 """MCP strežnik za aplikacijo Suplenca.
 
 Omogoča kodirnemu agentu branje in urejanje podatkov prek obstoječega
-FastAPI backenda z uporabo namenskega računa agenta (okoljske spremenljivke).
+FastAPI backenda z uporabo API ključa (okoljska spremenljivka SUPLENCA_API_KEY).
 """
 
 import os
@@ -16,8 +16,6 @@ from pydantic import Field
 
 STREZNIK = MCPServer("suplenca")
 OSNOVA_PROJEKTA = Path(__file__).resolve().parent.parent
-
-_zeton_predpomnilnik: str | None = None
 
 
 def _nalozi_env() -> None:
@@ -43,41 +41,20 @@ def _osnovni_url() -> str:
     return (os.environ.get("SUPLENCA_API_URL") or "http://localhost:8000").rstrip("/")
 
 
-def _prijavi_agenta(odjemalec: httpx.Client) -> str:
-    email = os.environ.get("SUPLENCA_AGENT_EMAIL", "").strip()
-    geslo = os.environ.get("SUPLENCA_AGENT_PASSWORD", "")
-    if not email or not geslo:
-        raise RuntimeError(
-            "Manjkata okoljski spremenljivki SUPLENCA_AGENT_EMAIL in SUPLENCA_AGENT_PASSWORD."
-        )
-
-    odgovor = odjemalec.post(
-        f"{_osnovni_url()}/prijava",
-        json={"email": email, "geslo": geslo},
-    )
-    if odgovor.status_code != 200:
-        raise RuntimeError(f"Prijava agenta ni uspela (HTTP {odgovor.status_code}).")
-
-    zeton = odgovor.json().get("zeton")
-    if not zeton:
-        raise RuntimeError("Strežnik ob prijavi ni vrnil žetona.")
-    return zeton
+def _api_kljuc() -> str:
+    kljuc = os.environ.get("SUPLENCA_API_KEY", "").strip()
+    if not kljuc:
+        raise ToolError("Manjka okoljska spremenljivka SUPLENCA_API_KEY.")
+    return kljuc
 
 
 def _zahtevek(metoda: str, pot: str, telo: dict | None = None) -> list | dict:
-    global _zeton_predpomnilnik
-
-    with httpx.Client(timeout=10.0) as odjemalec:
-        if not _zeton_predpomnilnik:
-            _zeton_predpomnilnik = _prijavi_agenta(odjemalec)
-
-        glave = {"Authorization": f"Bearer {_zeton_predpomnilnik}"}
-        odgovor = odjemalec.request(metoda, f"{_osnovni_url()}{pot}", headers=glave, json=telo)
-
-        if odgovor.status_code == 401:
-            _zeton_predpomnilnik = _prijavi_agenta(odjemalec)
-            glave = {"Authorization": f"Bearer {_zeton_predpomnilnik}"}
+    glave = {"X-API-Key": _api_kljuc()}
+    try:
+        with httpx.Client(timeout=10.0) as odjemalec:
             odgovor = odjemalec.request(metoda, f"{_osnovni_url()}{pot}", headers=glave, json=telo)
+    except httpx.RequestError as napaka:
+        raise ToolError(f"Strežnik Suplenca ni dosegljiv: {napaka}") from napaka
 
     if not odgovor.is_success:
         try:
@@ -107,7 +84,7 @@ def dodaj_prosti_dan(
     datum: Annotated[str, Field(description="Datum prostega dne v obliki YYYY-MM-DD.")],
     opis: Annotated[str, Field(min_length=1, max_length=100, description="Kratek opis prostega dne (npr. Božič).")],
 ) -> dict:
-    """Doda nov dan brez pouka v koledar prostih dni (zahteva vlogo administratorja)."""
+    """Doda nov dan brez pouka v koledar prostih dni."""
     veljaven_datum = _preveri_datum(datum)
     ociscen_opis = opis.strip()
     if not ociscen_opis:
@@ -119,7 +96,7 @@ def dodaj_prosti_dan(
 def izbrisi_prosti_dan(
     prosti_dan_id: Annotated[int, Field(gt=0, description="Enolični ID prostega dne za brisanje.")],
 ) -> dict:
-    """Izbriše obstoječi prosti dan po njegovem ID-ju (zahteva vlogo administratorja)."""
+    """Izbriše obstoječi prosti dan po njegovem ID-ju."""
     return _zahtevek("DELETE", f"/prosti-dnevi/{prosti_dan_id}")
 
 

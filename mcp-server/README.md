@@ -1,6 +1,6 @@
 # MCP strežnik za Suplenco (`mcp-server/`)
 
-MCP strežnik je zgrajen z uradnim Python MCP SDK (`mcp`) in omogoča kodirnemu agentu varen dostop do aplikacije **Suplenca** prek obstoječega FastAPI REST API-ja.
+MCP strežnik je zgrajen z uradnim Python MCP SDK (`mcp`) in omogoča kodirnemu agentu varen dostop do aplikacije **Suplenca** prek obstoječega FastAPI REST API-ja z uporabo API ključa (`X-API-Key`).
 
 ## Namestitev in zagon
 
@@ -10,17 +10,15 @@ MCP strežnik je zgrajen z uradnim Python MCP SDK (`mcp`) in omogoča kodirnemu 
    mcp-server\.venv\Scripts\pip.exe install -r mcp-server/requirements.txt
    ```
 
-2. Ustvarite ločen uporabniški račun za agenta v bazi (vloga `administrator`), npr. prek `bcrypt` ustvarite zgoščeno geslo in vstavite uporabnika:
-   ```sql
-   INSERT INTO uporabnik (ime, priimek, email, geslo_hash, vloga, aktiven)
-   VALUES ('Agent', 'MCP', 'agent@sola.si', '<bcrypt_hash_gesla>', 'administrator', 1);
-   ```
+2. Na backendu nastavite okoljsko spremenljivko `SUPLENCA_API_KEY` (npr. naključen ključ, ustvarjen s `python -c "import secrets; print(secrets.token_urlsafe(32))"`):
+   - lokalno v okolju backenda (ali v `docker-compose` okolju),
+   - v produkciji v nastavitvah oblačne storitve (npr. Render → *Environment Variables*).
 
-3. Nastavite okoljske spremenljivke prek datoteke `.env` (poverilnic nikoli ne shranjujte v Git):
+3. Nastavite okoljske spremenljivke za MCP strežnik prek datoteke `.env` (skrivnosti nikoli ne shranjujte v Git):
    ```powershell
    Copy-Item mcp-server\env.example mcp-server\.env
    ```
-   Nato v `mcp-server/.env` vpišite `SUPLENCA_API_URL`, `SUPLENCA_AGENT_EMAIL` in `SUPLENCA_AGENT_PASSWORD` (strežnik `.env` prebere samodejno; po želji jih lahko nastavite tudi neposredno v lupini).
+   V `mcp-server/.env` vpišite `SUPLENCA_API_URL` in enak `SUPLENCA_API_KEY` kot na backendu (strežnik `.env` prebere samodejno).
 
 4. Strežnik je registriran v [`.mcp.json`](../.mcp.json) pod imenom `suplenca`, zato ga Antigravity CLI (`agy`) zažene samodejno. Ročni zagon za testiranje:
    ```powershell

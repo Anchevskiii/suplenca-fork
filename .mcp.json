@@ -12,8 +12,7 @@
       "args": ["mcp-server/server.py"],
       "env": {
         "SUPLENCA_API_URL": "${SUPLENCA_API_URL}",
-        "SUPLENCA_AGENT_EMAIL": "${SUPLENCA_AGENT_EMAIL}",
-        "SUPLENCA_AGENT_PASSWORD": "${SUPLENCA_AGENT_PASSWORD}"
+        "SUPLENCA_API_KEY": "${SUPLENCA_API_KEY}"
       }
     }
   }
