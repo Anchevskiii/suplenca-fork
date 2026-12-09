@@ -96,10 +96,20 @@ Projekt je pripravljen za delo s kodirnim agentom **Antigravity CLI (`agy`)** (m
    ```powershell
    $env:GITHUB_PERSONAL_ACCESS_TOKEN = "<vas_github_token>"
    ```
-2. V korenu repozitorija zaženite Antigravity CLI:
+2. Če želite uporabljati lokalni **Suplenca MCP strežnik**, mora **vsak uporabnik ob prvem kloniranju (ali `git pull` na novem računalniku)** enkratno zagnati namestitev v korenu repozitorija:
+   ```powershell
+   python mcp-server/setup.py
+   ```
+   To je potrebno na vsakem računalniku, ker `.venv`, `.env` in lokalna registracija v `agy` niso del repozitorija. Skripta ustvari `mcp-server/.venv`, namesti odvisnosti, po potrebi ustvari `.env` iz `mcp-server/env.example` in registrira strežnik `suplenca` v `agy`.
+3. V datoteki `.env` v korenu projekta nastavite svoj `SUPLENCA_API_KEY` (in po potrebi `SUPLENCA_API_URL`, privzeto `http://localhost:8000`) ter zaženite oz. posodobite Docker sklad, da backend prejme isti ključ:
+   ```powershell
+   docker compose up -d --build
+   ```
+4. V korenu repozitorija zaženite Antigravity CLI:
    ```bash
    agy
    ```
+   Podrobna navodila za MCP orodja, vire in ročno nastavitev so v [mcp-server/README.md](mcp-server/README.md).
 
 ### Pregled datotek za agenta
 
@@ -110,5 +120,6 @@ Projekt je pripravljen za delo s kodirnim agentom **Antigravity CLI (`agy`)** (m
 | `.agents/skills/pisanje-testov/SKILL.md` | Ponovljiv postopek za pisanje backend (`pytest`) in frontend (`node:test`) testov |
 | `.agents/hooks.json` | Življenjski cikli: varnostni hook (`PreToolUse`) in samodejni lint (`PostToolUse`) |
 | `.agents/scripts/` | Skripti `security_guard.py` in `post_edit_lint.py` za hooke |
-| `.mcp.json` | Konfiguracija MCP strežnika za GitHub (avtentikacija prek `GITHUB_PERSONAL_ACCESS_TOKEN`) |
+| `.mcp.json` | Konfiguracija MCP strežnikov za GitHub (`GITHUB_PERSONAL_ACCESS_TOKEN`) in `suplenca` |
+| `mcp-server/` | Lokalni MCP strežnik za Suplenco (`server.py`, `setup.py`, [navodila](mcp-server/README.md)) |
 | `docs/specs/` | Specifikacije, načrti in naloge za razvoj novih funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`) |
