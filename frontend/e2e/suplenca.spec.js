@@ -94,6 +94,59 @@ test('organizator evidentira odsotnost in učitelj vidi dodeljeno suplenco', asy
   await expect(stran.getByText('Navodila: Ponovite zanke.')).toBeVisible()
 })
 
+test('učitelj kombinira in ponastavi filtre Mojih suplenc', async ({ page: stran }) => {
+  const suplence = [
+    { datum: '2040-03-01', solska_ura: 1, predmet: 'Programiranje' },
+    { datum: '2040-03-02', solska_ura: 2, predmet: 'Programiranje', navodila: 'Ponovite zanke.' },
+    { datum: '2040-03-03', solska_ura: 3, predmet: 'Matematika' },
+    { datum: '2040-03-04', solska_ura: 4, predmet: 'Programiranje' },
+    { datum: '2040-03-05', solska_ura: 5, predmet: 'Programiranje' },
+  ].map((suplenca) => ({ oddelek: 'E2E-1', ucilnica: 'R12', vrsta: 'suplenca', placana: false, ...suplenca }))
+  let steviloZahtev = 0
+  await stran.route('**/moje-suplence*', async (pot) => {
+    steviloZahtev += 1
+    await pot.fulfill({ json: suplence })
+  })
+
+  await oddajPrijavo(stran, 'kovac@sola.si')
+  const naslovi = suplence.map((s) => `${s.datum} · ${s.solska_ura}. ura · ${s.oddelek} · ${s.predmet}`)
+  const zapisi = stran.getByText(/^2040-03-\d{2} · \d\. ura · E2E-1 · /)
+  const datumOd = stran.getByLabel('Datum od')
+  const datumDo = stran.getByLabel('Datum do')
+  const predmet = stran.getByLabel('Predmet')
+
+  await expect(zapisi).toHaveText(naslovi)
+  const zacetnoSteviloZahtev = steviloZahtev
+
+  await datumOd.fill('2040-03-02')
+  await expect(zapisi).toHaveText(naslovi.slice(1))
+  await datumDo.fill('2040-03-04')
+  await predmet.selectOption('Programiranje')
+  await expect(zapisi).toHaveText([naslovi[1], naslovi[3]])
+  await expect(stran.getByText('Navodila: Ponovite zanke.')).toBeVisible()
+
+  await datumDo.fill('2040-03-02')
+  await expect(zapisi).toHaveText([naslovi[1]])
+  await predmet.selectOption('Matematika')
+  const prazenRezultat = stran.getByText('Ni suplenc, ki ustrezajo izbranim filtrom.')
+  await expect(prazenRezultat).toBeVisible()
+  await expect(zapisi).toHaveCount(0)
+
+  await datumDo.fill('2040-03-01')
+  const neveljavenInterval = stran.getByText('Začetni datum mora biti pred končnim datumom ali enak končnemu.')
+  await expect(neveljavenInterval).toBeVisible()
+  await expect(prazenRezultat).toHaveCount(0)
+  await expect(zapisi).toHaveCount(0)
+
+  await stran.getByRole('button', { name: 'Ponastavi filtre' }).click()
+  await expect(datumOd).toHaveValue('')
+  await expect(datumDo).toHaveValue('')
+  await expect(predmet).toHaveValue('')
+  await expect(neveljavenInterval).toHaveCount(0)
+  await expect(zapisi).toHaveText(naslovi)
+  expect(steviloZahtev).toBe(zacetnoSteviloZahtev)
+})
+
 test('dijak preklopi na jutrišnji urnik in vidi odpadlo uro', async ({ page: stran }) => {
   await stran.clock.setFixedTime(new Date('2001-09-03T10:00:00Z'))
   const danasnjiUrnik = stran.waitForResponse((odgovor) =>
