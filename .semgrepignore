@@ -1,0 +1,9 @@
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/dist/
+**/build/
+**/test-results/
+**/megalinter-reports/
+jscpd-vhod/

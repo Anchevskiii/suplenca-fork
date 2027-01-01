@@ -3,4 +3,8 @@ line-length = 130
 
 [tool.ruff.lint]
 select = ["E", "F"]
+extend-select = ["S110"]
 ignore = ["E712", "E402"]
+
+[tool.ruff.lint.flake8-bandit]
+check-typed-exception = true

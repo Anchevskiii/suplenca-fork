@@ -1,0 +1,28 @@
+rules:
+  - id: nedokoncana-implementacija
+    languages: [python]
+    severity: ERROR
+    message: Dokončaj implementacijo pred združitvijo. Za abstraktno metodo uporabi @abstractmethod.
+    patterns:
+      - pattern-either:
+          - pattern: raise NotImplementedError(...)
+          - pattern: raise NotImplementedError
+      - pattern-not-inside: |
+          @abstractmethod
+          def $METODA(...):
+              ...
+  - id: izloceni-brskalniski-testi
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Odstrani skip, only ali fixme, da se izvede celoten nabor testov.
+    paths:
+      include:
+        - /frontend/e2e/**
+        - /frontend/src/**/*.test.js
+    pattern-either:
+      - pattern: test.skip(...)
+      - pattern: test.only(...)
+      - pattern: test.fixme(...)
+      - pattern: test.describe.skip(...)
+      - pattern: test.describe.only(...)
+      - pattern: test.describe.fixme(...)
