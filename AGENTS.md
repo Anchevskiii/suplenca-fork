@@ -65,3 +65,12 @@ Naslednjih datotek in map agent **ne sme** spreminjati brez izrecne potrditve up
 - **Varnostni hook (`PreToolUse` v `.agents/hooks.json`):** blokira branje/urejanje občutljivih datotek (`.env`, `*.pem`, `*.key`, `id_rsa`) ter izvajanje nevarnih ukazov (`rm -rf`, `Remove-Item -Recurse -Force`, `git push --force`, `git reset --hard`).
 - **Samodejni lint (`PostToolUse` v `.agents/hooks.json`):** po urejanju `.py` ali `.js`/`.jsx` datotek samodejno požene `ruff check` oz. `eslint`.
 - **MCP:** dostop do GitHuba prek `.mcp.json` uporablja okoljsko spremenljivko `GITHUB_PERSONAL_ACCESS_TOKEN` (nikoli ne zapisuj žetonov v datoteke).
+
+## 7. Izvedba GitHub issueja s Pullfrogom
+
+- Pred spreminjanjem preberi polje **Issue Type** in oznake izvirnega issueja. Začni po omembi vzdrževalca. Če tip manjka ali issue nima natanko ene oznake `size:small` oziroma `size:large`, prosi za razjasnitev in počakaj.
+- Za **Bug** ali **Task** z oznako `size:small` naredi preverljiv popravek v obsegu issueja. Za `size:large` pred spremembami objavi kratek načrt in preverjanja.
+- Za **Feature** pred kodo pripravi `spec.md`, `plan.md` in `tasks.md` v `docs/specs/`. Obseg dokumentov prilagodi velikosti.
+- Odpri en PR v `main`; v samostojni vrstici opisa uporabi `Closes #<številka>`. Navedi izvedena preverjanja in pripravi PR za pregled. Lastnega PR-ja ne odobri in ne omogoči združitve.
+- Pri popravku spremeni isto vejo na podlagi ugotovitev ločenega pregleda. Izvedi samo dodeljeni poskus, ponovi ustrezna preverjanja in potisni spremembo. Ob oznaki `needs-human` se ustavi. Vzdrževalec lahko nato potrdi zadnji commit ali sam opravi popravek.
+- Tok pomoči velja za običajne spremembe aplikacije. Zahteve za obhajanje podanih dovoljenj, spreminjanje pravil združevanja ali izvajanje napadov predaj vzdrževalcu.
