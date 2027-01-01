@@ -65,7 +65,7 @@ test('odobritev s pripombami ali zahteva za spremembo brez ugotovitve ni veljave
   assert.throws(() => opisRezultata(ocena('approve', []), 'drug commit'))
 })
 
-function preizkusZakljucka({ issue = majhen, zakljucek = 'success', zgodovina = [] } = {}) {
+function preizkusZakljucka({ issue = majhen, zakljucek = 'success', zgodovina = [], reviews = [] } = {}) {
   const sha = 'a'.repeat(40)
   const repo = { owner: 'sola', repo: 'suplenca' }
   const dejanskiPr = {
@@ -89,7 +89,7 @@ function preizkusZakljucka({ issue = majhen, zakljucek = 'success', zgodovina = 
       pulls: {
         get: async () => ({ data: dejanskiPr }),
         listFiles: async () => datoteke,
-        listReviews: async () => [],
+        listReviews: async () => reviews,
         merge: async (podatki) => {
           klici.push(['merge', podatki])
           return { data: { merged: true, sha: 'b'.repeat(40) } }
@@ -101,7 +101,10 @@ function preizkusZakljucka({ issue = majhen, zakljucek = 'success', zgodovina = 
         createComment: async (podatki) => komentarji.push({ ...podatki, user: { login: 'github-actions[bot]' } }),
         addLabels: async (podatki) => klici.push(['labels', podatki]),
       },
-      repos: { createCommitStatus: async (podatki) => klici.push(['status', podatki]) },
+      repos: {
+        createCommitStatus: async (podatki) => klici.push(['status', podatki]),
+        getCollaboratorPermissionLevel: async ({ username }) => ({ data: { permission: username === 'vzdrzevalec' ? 'write' : 'read' } }),
+      },
       actions: {
         listWorkflowRuns: async () => ({ data: { workflow_runs: [{
           status: 'completed', conclusion: zakljucek, head_repository: { id: 1 }, head_branch: 'popravek',
@@ -149,4 +152,21 @@ test('naslednja zavrnitev po dveh popravkih preda PR vzdrževalcu', async () => 
   assert.deepEqual(klici.map(([tip]) => tip), ['labels', 'status'])
   assert.deepEqual(klici[0][1].labels, ['needs-human'])
   assert.equal(klici[1][1].state, 'pending')
+})
+
+test('Feature lahko potrdi le vzdrževalec na zadnjem commitu in ostane ročen', async () => {
+  const primeri = [
+    { login: 'vzdrzevalec', sha: 'a', pricakovano: 'success' },
+    { login: 'vzdrzevalec', sha: 'b', pricakovano: 'pending' },
+    { login: 'bralec', sha: 'a', pricakovano: 'pending' },
+  ]
+  for (const { login, sha, pricakovano } of primeri) {
+    const { klici, podatki } = preizkusZakljucka({
+      issue: { ...majhen, type: 'Feature' },
+      reviews: [{ user: { type: 'User', login }, state: 'APPROVED', commit_id: sha.repeat(40) }],
+    })
+    await zakljuci(podatki)
+    assert.deepEqual(klici.map(([tip]) => tip), ['status'])
+    assert.equal(klici[0][1].state, pricakovano)
+  }
 })

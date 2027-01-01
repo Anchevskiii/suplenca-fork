@@ -129,6 +129,8 @@ Projekt je pripravljen za delo s kodirnim agentom **Antigravity CLI (`agy`)** (m
 | `.agents/skills/dodaj-api-koncno-tocko/SKILL.md` | Ponovljiv postopek za dodajanje nove FastAPI končne točke |
 | `.agents/skills/pisanje-testov/SKILL.md` | Ponovljiv postopek za pisanje backend (`pytest`) in frontend (`node:test`) testov |
 | `.agents/skills/pregled-skladnosti-pr/SKILL.md` | Pregled združenega PR-ja glede na specifikacije in ADR-je. [Preizkus na PR-ju #6](docs/pregled-skladnosti-pr-6.md). |
+
+[Navodila za zanko GitHub issuejev in Pullfrog](docs/specs/004-avtomatizacija-issuejev/plan.md)
 | `.agents/hooks.json` | Življenjski cikli: varnostni hook (`PreToolUse`) in samodejni lint (`PostToolUse`) |
 | `.agents/scripts/` | Skripti `security_guard.py` in `post_edit_lint.py` za hooke |
 | `.mcp.json` | Konfiguracija MCP strežnikov za GitHub (`GITHUB_PERSONAL_ACCESS_TOKEN`) in `suplenca` |

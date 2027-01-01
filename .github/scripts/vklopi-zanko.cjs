@@ -17,7 +17,13 @@ if (argumenti.some((argument) => !['--pullfrog', '--samodejno'].includes(argumen
 const repo = gh(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'])
 const api = `repos/${repo}`
 // Obvezen status dodamo šele, ko ga lahko privzeta veja objavi.
-gh(['api', `${api}/contents/.github/workflows/zanka-agenta.yml?ref=main`, '--jq', '.sha'])
+try {
+  gh(['api', `${api}/contents/.github/workflows/zanka-agenta.yml?ref=main`, '--jq', '.sha'])
+} catch (napaka) {
+  if (!napaka.message.includes('HTTP 404')) throw napaka
+  console.error('Pred vklopom združi PR, ki doda zanka-agenta.yml v main.')
+  process.exit(1)
+}
 const pravilo = JSON.parse(gh(['api', `${api}/rulesets`])).find((p) => p.name === 'main-pipeline')
 if (!pravilo) throw new Error('Pravilo main-pipeline ni bilo najdeno.')
 const { name, target, enforcement, bypass_actors, conditions, rules } = JSON.parse(
