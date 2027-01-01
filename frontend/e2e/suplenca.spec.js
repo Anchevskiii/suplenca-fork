@@ -18,7 +18,10 @@ test('prijava, omejitev dostopa po vlogi in odjava', async ({ page: stran }) => 
 
   await stran.getByRole('button', { name: 'Odjava' }).click()
   await stran.goto('/ucitelj')
-  await expect(stran.getByRole('heading', { name: 'Prijava' })).toBeVisible()
+  const prijava = stran.getByRole('heading', { name: 'Prijava' })
+  await expect(prijava).toBeVisible()
+  // Namerni padec za prikaz blokirane združitve in videoposnetka v CI.
+  await expect(prijava, 'Namerni padec za demonstracijo CI').not.toBeVisible({ timeout: 1000 })
 })
 
 test('administrator vnese šolsko uro in jo vidi po osvežitvi', async ({ page: stran }) => {
