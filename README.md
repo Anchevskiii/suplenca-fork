@@ -14,12 +14,22 @@ Projekt nastaja pri predmetu Razvoj informacijskih rešitev in storitev (FERI, 2
 
 ## CI/CD cevovod (GitHub Actions)
 
-Avtomatiziran cevovod (`.github/workflows/ci-cd.yml`) se sproži ob vsakem `push` in `pull_request` dogodku na vejo `main` ter vsebuje štiri faze:
+Avtomatiziran cevovod (`.github/workflows/ci-cd.yml`) se sproži ob vsakem `push` in `pull_request` dogodku na vejo `main`.
 
 1. **`lint`** – preveri slog in kakovost kode za backend (**Ruff**, `backend/pyproject.toml`) in frontend (**ESLint**, `frontend/eslint.config.js`).
 2. **`build`** – namesti odvisnosti z uporabo predpomnjenja (`pip` in `npm` cache), prevede oz. zgradi backend in frontend ter shrani rezultata gradnje kot artefakta (`backend-build` in `frontend-dist`).
-3. **`test`** – izvede 17 avtomatiziranih testov za backend (**Pytest**, 12 testov) in frontend (**Node test runner**, 5 testov) ter shrani poročilo o pokritosti kode kot artefakt (`coverage-report`).
+3. **`test`** – izvede teste za backend (**Pytest**) in frontend (**Node test runner**) ter shrani poročilo o pokritosti kode kot artefakt (`coverage-report`).
 4. **`deploy`** – se izvede samo ob `push` na vejo `main`, če so uspešno zaključene faze `lint`, `build` in `test`. Prenese že zgrajena artefakta iz faze `build` (brez ponovne gradnje) in ju namesti v okolje `production` (Render za backend in Vercel za frontend).
+
+Ob PR-ju v `main` se izvedejo še naslednja preverjanja.
+
+- **E2E (Playwright)** zažene pet testov v Chromiumu s FastAPI in začasno bazo SQLite. Posnetki neuspelih testov so v artefaktu `e2e-video`.
+- **MegaLinter** uporabi ESLint, Ruff, JSCPD in Semgrep na spremembah v PR-ju. JSCPD zavrne podvajanje nad 10 %. Trivy pregleda celoten npm lockfile ter razrešene neposredne in posredne odvisnosti backenda in zavrne znane visoke ali kritične ranljivosti.
+- **Varnostni pregled agenta** pregleda spremenjene skille s Cisco Skill Scannerjem ter konfiguracije agenta in MCP z YARA. Obe orodji delujeta statično, zato se med pregledom strežniki MCP ne zaženejo.
+
+Workflow `porocilo-pr.yml` iz privzete veje na PR-ju objavi povzetek in povezave do artefaktov. Če pade **E2E (Playwright)** ali **MegaLinter**, pade tudi obstoječe obvezno preverjanje `test`, ki mora uspeti za združitev v `main`.
+
+Za lokalni zagon brskalniških testov namesti odvisnosti backenda in aktiviraj njegovo virtualno okolje. Nato v `frontend/` zaženi `npm ci`, `npx playwright install chromium` in `npm run test:e2e`.
 
 ## Tehnologije
 
@@ -118,6 +128,7 @@ Projekt je pripravljen za delo s kodirnim agentom **Antigravity CLI (`agy`)** (m
 | `AGENTS.md` | Glavna navodila za agenta: ukazi (zagon, lint, testi), struktura, konvencije, zaščitene datoteke |
 | `.agents/skills/dodaj-api-koncno-tocko/SKILL.md` | Ponovljiv postopek za dodajanje nove FastAPI končne točke |
 | `.agents/skills/pisanje-testov/SKILL.md` | Ponovljiv postopek za pisanje backend (`pytest`) in frontend (`node:test`) testov |
+| `.agents/skills/pregled-skladnosti-pr/SKILL.md` | Pregled združenega PR-ja glede na specifikacije in ADR-je. [Preizkus na PR-ju #6](docs/pregled-skladnosti-pr-6.md). |
 | `.agents/hooks.json` | Življenjski cikli: varnostni hook (`PreToolUse`) in samodejni lint (`PostToolUse`) |
 | `.agents/scripts/` | Skripti `security_guard.py` in `post_edit_lint.py` za hooke |
 | `.mcp.json` | Konfiguracija MCP strežnikov za GitHub (`GITHUB_PERSONAL_ACCESS_TOKEN`) in `suplenca` |
