@@ -68,13 +68,17 @@ function ProstiDnevi() {
       <h2>Prosti dnevi</h2>
 
       <form onSubmit={dodaj}>
+        <label htmlFor="prosti-dnevi-datum">Datum</label>
         <input
+          id="prosti-dnevi-datum"
           type="date"
           value={datum}
           onChange={(e) => nastaviDatum(e.target.value)}
           required
         />
+        <label htmlFor="prosti-dnevi-opis">Opis</label>
         <input
+          id="prosti-dnevi-opis"
           type="text"
           placeholder="Opis (npr. Božič)"
           value={opis}
