@@ -13,13 +13,21 @@ function Prijava() {
   // ob kliku na gumb Prijava pošlje podatke backendu (POST /prijava)
   async function prijavi(dogodek) {
     dogodek.preventDefault(); // obrazec ne osveži strani
+    nastaviNapako("");
 
-    const odgovor = await fetch(API + "/prijava", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, geslo: geslo }),
-    });
-    const podatki = await odgovor.json();
+    let odgovor;
+    let podatki;
+    try {
+      odgovor = await fetch(API + "/prijava", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, geslo: geslo }),
+      });
+      podatki = await odgovor.json();
+    } catch {
+      nastaviNapako("Prijavni strežnik trenutno ni dosegljiv. Poskusite znova.");
+      return;
+    }
 
     // napačni podatki ali deaktiviran uporabnik → prikaže sporočilo backenda, ostane na prijavi
     if (!odgovor.ok) {
@@ -46,7 +54,7 @@ function Prijava() {
       <p><button type="submit">Prijava</button></p>
 
       {/* sporočilo se prikaže samo, če napaka obstaja */}
-      {napaka && <p>{napaka}</p>}
+      {napaka && <p role="alert">{napaka}</p>}
 
       <p>Račune ustvari administrator šole.</p>
     </form>

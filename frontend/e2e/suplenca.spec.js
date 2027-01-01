@@ -21,6 +21,19 @@ test('prijava, omejitev dostopa po vlogi in odjava', async ({ page: stran }) => 
   await expect(stran.getByRole('heading', { name: 'Prijava' })).toBeVisible()
 })
 
+test('prijava ob nedosegljivem strežniku ohrani podatke in omogoči ponovni poskus', async ({ page: stran }) => {
+  await stran.route('**/prijava', (pot) => pot.abort('connectionrefused'), { times: 1 })
+
+  await oddajPrijavo(stran, 'novak@sola.si')
+
+  await expect(stran.getByRole('alert')).toHaveText('Prijavni strežnik trenutno ni dosegljiv. Poskusite znova.')
+  await expect(stran.locator('form input:not([type="password"])')).toHaveValue('novak@sola.si')
+  await expect(stran.locator('input[type="password"]')).toHaveValue('test123')
+
+  await stran.getByRole('button', { name: 'Prijava' }).click()
+  await expect(stran.getByRole('heading', { name: 'Moje suplence' })).toBeVisible()
+})
+
 test('administrator vnese šolsko uro in jo vidi po osvežitvi', async ({ page: stran }) => {
   await oddajPrijavo(stran, 'admin@sola.si')
   await stran.getByRole('button', { name: 'Urnik', exact: true }).click()
